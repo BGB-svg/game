@@ -18,6 +18,7 @@ h1{font-size:clamp(34px,9vw,76px);font-weight:800;letter-spacing:.08em}
 #joy{position:fixed;left:30px;bottom:34px;width:110px;height:110px;border-radius:50%;border:1px solid #e9e4d855}
 #joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#e9e4d866}
 [hidden]{display:none!important}
+#cut{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:space-between;text-align:center}#cut i{height:11vh;background:#000}#cut div{background:#000e;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}#cut b{color:var(--amber)}#cut p{font-size:18px;margin:6px 0 10px}
 #msg{max-width:560px;white-space:pre-line;font-size:17px;line-height:1.7}
 @media (pointer:fine){#pad{display:none}}
 #keys{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:5px;text-shadow:none}
@@ -26,9 +27,9 @@ h1{font-size:clamp(34px,9vw,76px);font-weight:800;letter-spacing:.08em}
 #intro{position:fixed;inset:0;z-index:5;background:linear-gradient(#000 20%,#0006,#000 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}#intro h1{animation:rise 4s ease-out both}@keyframes rise{from{opacity:0;letter-spacing:.5em}}
 @media (pointer:coarse){#keys{display:none}}
 </style></head><body>
-<div id="hud" hidden><div id="info"></div><div class="bar"><i id="hp"></i></div><div id="keys"><span></span><span></span><span></span><span></span><span><b>L‑Click</b> Slash</span><span><b>R‑Click</b> Heavy</span><span><b>Space</b> Dodge</span><span><b>Q</b> Lock</span><span><b>Esc</b> Menu</span></div><div id="say" style="text-align:center;font-size:18px;color:#ffb25c"></div><div id="boss" hidden>Oni General<div class="bar"><i id="bhp"></i></div></div></div>
+<div id="hud" hidden><div id="info"></div><div class="bar"><i id="hp"></i></div><div id="keys"><span></span><span></span><span></span><span></span><span><b>L‑Click</b> Slash</span><span><b>R‑Click</b> Heavy</span><span><b>Space</b> Dodge</span><span><b>Q</b> Lock</span><span><b>Esc</b> Menu</span></div><div id="say" style="text-align:center;font-size:18px;color:#ffb25c"></div><div id="boss" hidden><span id="bname"></span><div class="bar"><i id="bhp"></i></div></div></div>
 <div id="pad" hidden><div id="joy"><i></i></div></div>
-<div id="intro"><h1>NIGHT FIGHTER</h1><p id="story"></p><div class="bar"><i id="load" style="width:0"></i></div><button id="enter" hidden>Click to enter</button><small>BBX Ghost FB (Md Maharaz)</small></div><div id="menu" hidden><h1>NIGHT FIGHTER</h1><p id="msg">BBX Ghost FB (Md Maharaz)</p><p>PC: WASD move, move the mouse to look, left click slash, right click heavy attack, Space dodge, L block, Q lock. Powers: 1 Fire, 2 Ice, 3 Water, 4 Time</p><div id="btns"></div></div>
+<div id="cut" hidden><i></i><div><b id="who"></b><p id="line"></p><button id="next">Next</button> <button id="skip">Skip</button></div></div><div id="intro"><h1>NIGHT FIGHTER</h1><p id="story"></p><div class="bar"><i id="load" style="width:0"></i></div><button id="enter" hidden>Click to enter</button><small>BBX Ghost FB (Md Maharaz)</small></div><div id="menu" hidden><h1>NIGHT FIGHTER</h1><p id="msg">BBX Ghost FB (Md Maharaz)</p><p>PC: WASD move, move the mouse to look, left click slash, right click heavy attack, Space dodge, L block, Q lock. Powers: 1 Fire, 2 Ice, 3 Water, 4 Time</p><div id="btns"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -181,12 +182,28 @@ if(i==2){const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1.25,1.5,72,4,true)
 for(let k=0;k<60;k++){const a=k/60*M.PI*2,r=rnd(1,6);burst(new V(p.x+M.cos(a)*r,.3,p.z+M.sin(a)*r),c,2,2)}
 for(const f of[...foes]){if(f.j.g.position.distanceTo(p)>8)continue;if(f.frozen>0)thaw(f);if(i==0){f.burn=4;skinSwap(f,burnM)}else{f.burn=0;f.frozen=f===boss?1.8:4;skinSwap(f,iceM);f.ice=new THREE.Group();for(let k=0;k<9;k++){const a=k/9*6.28,s=mesh(new THREE.ConeGeometry(.13,rnd(.5,1.3),6),iceM,f.ice,M.cos(a)*.45,.35,M.sin(a)*.45);s.rotation.set(M.sin(a)*.35,0,-M.cos(a)*.35)}f.j.g.add(f.ice)}hurtFoe(f,[25,15][i],c)}}
 function toggleLock(){const p=hero.j.g.position,l=[...foes].sort((a,b)=>a.j.g.position.distanceTo(p)-b.j.g.position.distanceTo(p));lock=l[(l.indexOf(lock)+1)%l.length]||null}
-function start(n){audio();lv=n;foes.forEach(f=>S.remove(f.j.g));foes=[];boss=lock=null;hero.aura=0;waves.forEach(w=>S.remove(w.m));waves.length=0;hero.hp=100;hero.atk=hero.roll=0;hero.j.g.position.set(0,0,18);yaw=0;slow=0;cds=[0,0,0,0];build(n);
+const ren=unit(human(0x3c4a58,0x4a3826,false),1);ren.j.g.visible=false;
+mesh(box(.008,.07,.008),redm,ren.j.torso,-.07,.79,.14).rotation.z=.5;mesh(box(.14,.2,.14),new THREE.MeshBasicMaterial({color:0xffb25c}),ren.j.hips,-.3,-.12,0);
+const BOSS={2:['Crimson Oni General',0x120a0a,0x8a1410],4:['White Fox Sorceress',0xe8e4ee,0xb8b0d0],6:['Iron Monk',0x2a2a30,0x55565e],8:['Monkey King',0x5a3008,0xc99a2a],10:['Shogun Kurayami',0x07040c,0x3a0a5a]};
+const K='কাইতো',Rn='রেনজি',A='আয়া',CUT={1:[[Rn,'কাইতো, গেট আর টিকবে না! পেছনের পথ দিয়ে বেরিয়ে পড়!'],[K,'তুই গ্রামবাসীদের নিয়ে যা। আমার শপথ এখনো শেষ হয়নি।']],
+2:[[K,'রেনজির লণ্ঠন... ভাঙা। রক্তমাখা পতাকার পাশে।'],['ওনি জেনারেল','পুরোনো শিষ্য, আমার মুখোশটা চিনতে পারছিস?']],
+3:[[Rn,'তলোয়ার তোকে বাঁচিয়ে রাখছে ঠিকই, কিন্তু তুই মানুষটা যে ঠান্ডা হয়ে যাচ্ছিস, সেটা খেয়াল করছিস?'],[K,'আয়া ফিরলে তখন ভাবব।'],[Rn,'সাবধানে থাক। কুরায়ামির গুপ্তচর সবখানে।']],
+4:[['আয়ার কণ্ঠ','কাইতো, তলোয়ার নামাও। আমি এখানেই আছি।'],[K,'আয়া আমাকে কখনো শপথ ভাঙতে বলত না।']],
+9:[[Rn,'এই নে, আমাদের গোষ্ঠীর শেষ স্মারক। বাইরের ফটক আমি সামলাব, তুই যা।'],[K,'বেঁচে থাকিস, রেনজি।']],
+10:[[A,'কাইতো, আমি জানতাম তুমি আসবে।'],['শোগুন কুরায়ামি','এই তলোয়ার তোকে বাঁচাতে পারবে না!']]};
+let cutting=null;
+function talk(){const[w,l]=cutting[0];$('who').textContent=w;$('line').textContent=l;if(!opt.voice)return;try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('bn'));if(v){const u=new SpeechSynthesisUtterance(l);u.voice=v;u.lang=v.lang;u.pitch=w==K?.7:w==A?1.5:w==Rn?1:.3;speechSynthesis.speak(u)}}catch(e){}}
+function endCut(){cutting=null;$('cut').hidden=true;try{speechSynthesis.cancel()}catch(e){}playing=true;yaw=0;$('pad').hidden=false;grab()}
+function advance(){cutting.shift();cutting.length?talk():endCut()}
+$('next').onclick=advance;$('skip').onclick=endCut;
+function start(n){audio();lv=n;foes.forEach(f=>S.remove(f.j.g));foes=[];boss=lock=null;hero.aura=0;waves.forEach(w=>S.remove(w.m));waves.length=0;hero.hp=100;hero.atk=hero.roll=0;hero.j.g.position.set(0,0,18);yaw=0;slow=0;cds=[0,0,0,0];ren.j.g.visible=false;build(n);ren.j.g.visible=[1,3,9].includes(n);ren.j.g.position.set(1.8,0,17);ren.j.g.rotation.y=M.PI;
+if(n==2){mesh(box(.35,.45,.35),glow,world,1,.22,11).rotation.z=1.2;mesh(box(.05,1.4,.7),redm,world,1.8,.4,10.5).rotation.z=1}
 const add=(j,hp,z,spd,dmg)=>{const u=unit(j,hp);j.g.position.set(rnd(-4,4),0,z);Object.assign(u,{spd,dmg});foes.push(u);return u};
 for(let i=0;i<2+n;i++){const k=(i+n)%3;add(human([0x2b2b30,0x23362c,0x3a2430][k],[0x22262e,0x5a4a2a,0x30343c][k],k!=1,[1,.95,1.12][k]),[40,30,75][k]+n*5,8-i*4.5,[2.6,3.8,1.9][k],6+n+k*3)}
-if(n%5==0)boss=add(human(0x120a0a,0x8a1410,true,1.45),250+n*40,-28,2.8,16+n);
-playing=true;$('menu').hidden=true;$('hud').hidden=false;$('pad').hidden=false}
-function menu(text,page='main'){playing=false;if(document.exitPointerLock)document.exitPointerLock();$('menu').hidden=false;$('pad').hidden=true;$('msg').textContent=text;const b=$('btns');b.innerHTML='';
+if(BOSS[n]){const[nm,c1,c2]=BOSS[n];$('bname').textContent=nm;boss=add(human(c1,c2,n!=4&&n!=8,n==4?1.15:1.45),220+n*40,-28,n==4||n==8?3.6:2.8,12+n)}
+playing=true;$('menu').hidden=true;$('hud').hidden=false;$('pad').hidden=false;
+if(CUT[n]){cutting=CUT[n].slice();playing=false;$('pad').hidden=true;$('cut').hidden=false;talk()}}
+function menu(text,page='main'){playing=false;cutting=null;$('cut').hidden=true;if(document.exitPointerLock)document.exitPointerLock();$('menu').hidden=false;$('pad').hidden=true;$('msg').textContent=text;const b=$('btns');b.innerHTML='';
 const add=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{f();if(playing)grab()};e.style.margin='3px';b.append(e)},go=(t,pg,m=t)=>add(t,()=>menu(m,pg)),back=()=>go('Back','main',foes.length?'Paused':'Main menu');
 const flip=(k,n)=>add(n+': '+(opt[k]?'On':'Off'),()=>{opt[k]^=1;saveOpt();menu('Settings','set')});
 if(page=='main'){if(foes.length&&hero.hp>0)add('Resume',()=>{playing=true;$('menu').hidden=true;$('pad').hidden=false});add(save.lv==1&&!save.coin?'Start game':'Continue: '+MAPS[save.lv-1][0],()=>start(save.lv));go('Levels','levels');go('Save game','save');go('Load game','load');go('Settings','set');
@@ -199,9 +216,9 @@ function saveOpt(){try{localStorage.nfo=JSON.stringify(opt)}catch(e){}if(music){
 function intro(){const L=['Japan, 1582. The country burns.','Lord Kagemori is betrayed in the night.','One sworn blade refuses to die.'];let t=0;const id=setInterval(()=>{t+=2;$('load').style.width=t+'%';$('story').textContent=L[M.min(2,t/34|0)];if(t>=100){clearInterval(id);$('enter').hidden=false}},120);
 $('enter').onclick=()=>{audio();$('intro').hidden=true;menu('BBX Ghost FB (Md Maharaz)')}}
 function win(){save.lv=M.min(10,M.max(save.lv,lv+1));save.coin+=lv*20;store();[392,466,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.6,'triangle',.4),i*180));setTimeout(()=>menu(STORY[lv-1],'story'),900)}
-const STORY=['হিনাতা গ্রাম ছাই হলো। এক বৃদ্ধ জানালেন, বিশ্বাসঘাতক গেনজো বাঁশবনের দিকে পালিয়েছে।','বাঁশবনে পাওয়া চিঠিতে লেখা: রাজকন্যা আয়া বেঁচে আছে। তাকে নদীর ওপারে নেওয়া হয়েছে।','সেতু পার হলো কাইতো। মাঝি বলল, লাল পাতার মন্দিরে এক প্রহরী তার অপেক্ষায়।','মন্দিরের ঘণ্টা বাজল। কাইতোর মনে পড়ল, গেনজোই তাকে প্রথম তলোয়ার ধরতে শিখিয়েছিল।','লাল ওনি মুখোশ খসে পড়ল। শেষ নিঃশ্বাসে গেনজো বলল, আসল শত্রু শোগুন কুরায়ামি।','পাহাড়ি মন্দিরের সন্ন্যাসী জানালেন, রক্তিম চাঁদ উঠলে কুরায়ামি সূর্যোদয় থামিয়ে দেবে।','তুষারপথে কাগেমোরির বেঁচে থাকা সৈনিকেরা আবার পতাকা তুলল।','ঝরনার চূড়া থেকে দেখা গেল দুর্গনগরী। আকাশের চাঁদ লাল হতে শুরু করেছে।','দুর্গের ফটক ভাঙল। ভেতর থেকে ভেসে এল আয়ার কণ্ঠ: কাইতো, আমি জানতাম তুমি আসবে।','কুরায়ামি পরাজিত, আয়া মুক্ত। বহুদিন পর সূর্য উঠল। শপথ পূর্ণ করে কাইতো তলোয়ার মন্দিরে রেখে দিল।'];
+const STORY=['হিনাতা গ্রাম ছাই হলো। রেনজি গ্রামবাসীদের নিয়ে সরে গেল, কাইতো চলল বাঁশবনের দিকে।','ওনি মুখোশ ভাঙল, নিচে জেনজোর মুখ। আগুনের সিল ফিরে এল। সে বলল, আয়াকে নদীর ওপারে নেওয়া হয়েছে।','রেনজি বেঁচে আছে। নদী পার হয়ে দুই বন্ধু আলাদা পথ ধরল।','সাদা শিয়ালের মায়া কাটল। বরফের সিল এখন কাইতোর।','যুদ্ধক্ষেত্রের মৃতরা শান্ত হলো। দূরের পাহাড়ে ঘণ্টা বাজছে।','লৌহ সন্ন্যাসী হার মানল। জলের সিল ফিরল।','তুষারপথে কাগেমোরির সৈনিকেরা আবার পতাকা তুলল।','বানর রাজা মাথা নত করল। সময়ের সিল ফিরে এল। আকাশের চাঁদ লাল হচ্ছে।','দুর্গের ফটক ভাঙল। রেনজি বাইরে পাহারায় রইল।','কুরায়ামি পরাজিত, আয়া মুক্ত। সূর্যোদয়ে কাইতো তলোয়ার মন্দিরে রাখল, আর পাপড়ি হয়ে মিলিয়ে গেল।'];
 const keys={},joy={x:0,y:0};
-onkeydown=e=>{keys[e.code]=1;if(e.repeat)return;({KeyJ:()=>attack(),KeyK:()=>attack(true),Space:dodge,KeyQ:toggleLock,Escape:()=>menu('Paused')}[e.code]||(()=>{}))();if(/Digit[1-4]/.test(e.code))power(e.code[5]-1)};
+onkeydown=e=>{keys[e.code]=1;if(e.repeat)return;if(cutting&&e.code!='Escape'){if(e.code=='Space'||e.code=='Enter'){e.preventDefault();advance()}return}({KeyJ:()=>attack(),KeyK:()=>attack(true),Space:dodge,KeyQ:toggleLock,Escape:()=>menu('Paused')}[e.code]||(()=>{}))();if(/Digit[1-4]/.test(e.code))power(e.code[5]-1)};
 onkeyup=e=>keys[e.code]=0;
 let drag=null,mx=null;const cv=R.domElement;
 function grab(){if(mobile||document.pointerLockElement)return;try{const q=cv.requestPointerLock();q&&q.catch(()=>{})}catch(x){}}
@@ -246,6 +263,8 @@ for(let i=waves.length-1;i>=0;i--){const w=waves[i],a=w.m.geometry.attributes.po
 for(const f of[...foes]){const d=f.j.g.position.clone().sub(w.m.position).setY(0);if(!w.hit.has(f)&&d.length()<w.r){w.hit.add(f);if(f.frozen>0)thaw(f);if(f.burn>0){f.burn=0;skinSwap(f)}f.swept=1;f.push=d.normalize().multiplyScalar(f===boss?8:16);hurtFoe(f,35,0x2a8cff)}}
 if(w.r>12){S.remove(w.m);w.m.geometry.dispose();waves.splice(i,1)}}}
 cv.style.filter=playing&&slow>0?'saturate(.3) contrast(1.2) hue-rotate(15deg)':'';
+if(cutting){pose(hero,dt);pose(ren,dt);foes.forEach(f=>pose(f,dt));yaw=.6+M.sin(now/3000)*.6}
+if(playing&&ren.j.g.visible&&!(slow>0)){const g=ren.j.g,f=foes.find(f=>f.j.g.position.distanceTo(g.position)<8),to=f?f.j.g.position:new V(p.x+1.8,0,p.z+1),d=to.clone().sub(g.position),l=d.length();ren.speed=0;ren.cd-=dt;if(l>(f?1.9:.8)){ren.speed=M.min(6,l*2);g.position.addScaledVector(d.normalize(),ren.speed*dt)}if(l>.3)g.rotation.y=M.atan2(d.x,d.z);if(f&&l<2.3&&ren.cd<=0){ren.cd=1.6;ren.atk=ren.dur=.5;hurtFoe(f,9)}pose(ren,dt)}
 cv.style.cursor=playing&&!mobile?'none':'';
 {const q=flakes.geometry.attributes.position.array;if(!(slow>0)){for(let i=0;i<q.length;i+=3){q[i]+=M.sin(now/900+i)*dt*.5;q[i+1]-=dt*(.6+i%5*.15);if(q[i+1]<0)q[i+1]+=12}flakes.geometry.attributes.position.needsUpdate=true}flakes.position.set(p.x,0,p.z);rain.visible=lv!=7;if(!playing&&!foes.length)yaw+=dt*.07}
 const a=rain.geometry.attributes.position.array,fall=14*dt*(slow>0?0:1);for(let i=0;i<a.length;i+=6){a[i+1]-=fall;a[i+4]-=fall;if(a[i+1]<0){a[i+1]+=18;a[i+4]+=18}}rain.geometry.attributes.position.needsUpdate=true;rain.position.set(p.x,0,p.z);
