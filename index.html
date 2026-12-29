@@ -19,10 +19,13 @@ h1{font-size:clamp(34px,9vw,76px);font-weight:800;letter-spacing:.08em}
 #joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#e9e4d866}
 [hidden]{display:none!important}
 @media (pointer:fine){#pad{display:none}}
+#keys{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#keys span{background:#0a1020c0;border:1px solid #e9e4d855;border-radius:8px;padding:6px 12px}#keys b{color:var(--amber);font-size:18px}#keys small{width:100%;text-align:center}
+@media (pointer:coarse){#keys{display:none}}
 </style></head><body>
-<div id="hud" hidden><div id="info"></div><div class="bar"><i id="hp"></i></div><div id="say" style="text-align:center;font-size:18px;color:#ffb25c"></div><div id="boss" hidden>Oni General<div class="bar"><i id="bhp"></i></div></div></div>
+<div id="hud" hidden><div id="info"></div><div class="bar"><i id="hp"></i></div><div id="keys"><span></span><span></span><span></span><span></span><small>Left click: slash. Right click: heavy.</small></div><div id="say" style="text-align:center;font-size:18px;color:#ffb25c"></div><div id="boss" hidden>Oni General<div class="bar"><i id="bhp"></i></div></div></div>
 <div id="pad" hidden><div id="joy"><i></i></div></div>
-<div id="menu"><h1>NIGHT FIGHTER</h1><p id="msg">BBX Ghost FB (Md Maharaz)</p><p>PC: WASD move, move the mouse to look, J or click attack, K heavy, Space dodge, L block, Q lock, 1-4 powers</p><div id="btns"></div></div>
+<div id="menu"><h1>NIGHT FIGHTER</h1><p id="msg">BBX Ghost FB (Md Maharaz)</p><p>PC: WASD move, move the mouse to look, left click slash, right click heavy attack, Space dodge, L block, Q lock. Powers: 1 Fire, 2 Ice, 3 Water, 4 Time</p><div id="btns"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -167,7 +170,8 @@ let drag=null,mx=null;const cv=R.domElement;
 function grab(){if(mobile||document.pointerLockElement)return;try{const q=cv.requestPointerLock();q&&q.catch(()=>{})}catch(x){}}
 cv.onpointerleave=()=>mx=null;
 addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&playing)menu('Paused')});
-cv.onpointerdown=e=>{if(e.pointerType=='mouse'){if(!playing)return;if(!document.pointerLockElement){try{const q=cv.requestPointerLock();q&&q.catch(()=>{})}catch(x){}}attack(e.button==2);return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)};
+cv.onpointerdown=e=>{if(e.pointerType=='mouse'){if(!playing)return;if(!document.pointerLockElement){try{const q=cv.requestPointerLock();q&&q.catch(()=>{})}catch(x){}}return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)};
+cv.onmousedown=e=>{if(!mobile&&playing&&(e.button==0||e.button==2))attack(e.button==2)};
 cv.onpointermove=e=>{if(e.pointerType=='mouse'){mx=e.clientX;if(playing){yaw-=e.movementX*.004;pitch=M.max(.05,M.min(.9,pitch+e.movementY*.003));if(hero.atk<=0&&hero.roll<=0)hero.j.g.rotation.y=yaw+M.PI}return}if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.006;pitch=M.max(.05,M.min(.9,pitch+dy*.004));drag.moved+=M.abs(dx)+M.abs(dy);drag.x=e.clientX;drag.y=e.clientY};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;oncontextmenu=e=>e.preventDefault();
 const J=$('joy'),knob=J.firstChild;
@@ -195,7 +199,8 @@ for(const o of foes)if(o!==f){const s=g.position.clone().sub(o.j.g.position),n=s
 pose(f,fdt)}
 pose(hero,dt);
 if(lock){const d=lock.j.g.position.clone().sub(p);let a=M.atan2(-d.x,-d.z)-yaw;yaw+=M.atan2(M.sin(a),M.cos(a))*dt*4}
-$('info').textContent=`Level ${lv}   Enemies ${foes.length}   Coins ${save.coin}   ${['Fire','Ice','Water','Time'].map((n,i)=>`${i+1} ${n}${cds[i]>0?' '+M.ceil(cds[i]):''}`).join('  ')}`;
+$('info').textContent=`Level ${lv}   Enemies ${foes.length}   Coins ${save.coin}`;
+['Fire','Ice','Water','Time'].forEach((n,i)=>{const e=$('keys').children[i],t=`<b>${i+1}</b> ${n}${cds[i]>0?' ('+M.ceil(cds[i])+'s)':''}`;if(e.innerHTML!=t)e.innerHTML=t;e.style.opacity=cds[i]>0?.45:1});
 $('hp').style.width=M.max(0,hero.hp)+'%';$('boss').hidden=!boss;if(boss)$('bhp').style.width=100*boss.hp/boss.max+'%'}
 for(let i=arcs.length-1;i>=0;i--){const o=arcs[i];o.material.opacity-=dt*4;if(o.material.opacity<=0){o.parent.remove(o);arcs.splice(i,1)}}
 if(hero.aura>0){hero.aura-=dt;for(let k=0;k<3;k++)fx(p.x+rnd(-.35,.35),rnd(.2,1.8),p.z+rnd(-.35,.35),hero.col,rnd(.12,.3),new V(0,rnd(.5,2),0),.35)}
