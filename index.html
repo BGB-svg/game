@@ -18,6 +18,7 @@ h1{font-size:clamp(34px,9vw,76px);font-weight:800;letter-spacing:.08em}
 #joy{position:fixed;left:30px;bottom:34px;width:110px;height:110px;border-radius:50%;border:1px solid #e9e4d855}
 #joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#e9e4d866}
 [hidden]{display:none!important}
+#msg{max-width:560px;white-space:pre-line;font-size:17px;line-height:1.7}
 @media (pointer:fine){#pad{display:none}}
 #keys{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:5px;text-shadow:none}
 #keys span{background:#f4f1e8;color:#000;border-radius:7px;padding:3px 9px;font-weight:800;min-width:150px}#keys b{display:inline-block;min-width:28px;text-align:center;border:2px solid #000;border-bottom-width:5px;border-radius:5px;padding:0 5px;margin-right:6px}
@@ -102,15 +103,16 @@ const skin=mat(0xc8936c,{roughness:.55}),hair=mat(0x0e0b0a,{roughness:.45}),whit
 const ramp=new THREE.DataTexture(new Uint8Array([95,95,120,255,150,145,165,255,235,230,230,255,255,255,255,255]),4,1,THREE.RGBAFormat);ramp.needsUpdate=true;
 const lineM=new THREE.MeshBasicMaterial({color:0x07040a,side:THREE.BackSide});lineM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*.011;')};
 const toons={};
-function toon(j){const list=[];j.g.traverse(o=>{if(o.isMesh)list.push(o)});for(const o of list){const m=o.material;if(m!==steel)o.material=toons[m.uuid]||=new THREE.MeshToonMaterial({color:m.color,gradientMap:ramp,emissive:m.color.clone().multiplyScalar(.12),side:o.geometry.parameters.openEnded?THREE.DoubleSide:THREE.FrontSide});o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius>.07){const l=new THREE.Mesh(o.geometry,lineM);l.userData.line=1;o.add(l)}}return j}
+function toon(j){const list=[];j.g.traverse(o=>{if(o.isMesh)list.push(o)});for(const o of list){const m=o.material;if(m!==steel&&!m.map)o.material=toons[m.uuid]||=new THREE.MeshToonMaterial({color:m.color,gradientMap:ramp,emissive:m.color.clone().multiplyScalar(.12),side:o.geometry.parameters.openEnded?THREE.DoubleSide:THREE.FrontSide});o.geometry.computeBoundingSphere();if(!m.map&&o.geometry.boundingSphere.radius>.05){const l=new THREE.Mesh(o.geometry,lineM);l.userData.line=1;o.add(l)}}return j}
 function human(cloth,armor,helm,scale=1){const g=new THREE.Group(),c=mat(cloth,{roughness:.85}),a=mat(armor,{roughness:.3,metalness:.55,envMap:env}),j={g};g.scale.setScalar(scale);S.add(g);
 const hips=j.hips=joint(g,0,1,0),t=j.torso=joint(hips,0,0,0);
 mesh(lathe([[0,0],[.19,0],[.17,.14],[.25,.42],[.22,.56],[.08,.63],[0,.64]]),c,t).scale.z=.68;
 for(let i=0;i<4;i++)mesh(cyl(.235-i*.012,.228-i*.012,.075,24),a,t,0,.44-i*.085).scale.z=.74;
 mesh(cyl(.19,.19,.09,24),redm,hips).scale.z=.75;
-const h=joint(t,0,.66,0);mesh(cyl(.065,.075,.1),skin,h);mesh(ball(.13),skin,h,0,.15).scale.set(.92,1.12,.98);mesh(new THREE.ConeGeometry(.022,.06,8),skin,h,0,.13,.135);
-for(const x of[-.045,.045]){mesh(ball(.022),white,h,x,.168,.11).scale.set(1,.65,.55);mesh(ball(.009),hair,h,x,.168,.122);mesh(box(.055,.012,.015),hair,h,x,.205,.12)}
-mesh(box(.055,.012,.01),redm,h,0,.075,.118);
+const h=joint(t,0,.66,0);mesh(cyl(.065,.075,.1),skin,h);const skull=[[0,0],[.045,.015],[.1,.07],[.128,.15],[.122,.23],[.075,.29],[0,.305]];mesh(lathe(skull),skin,h);
+const face=tex(256,256,q=>{for(const x of[74,182]){const d=x<128?1:-1;q.fillStyle='#fff';q.beginPath();q.ellipse(x,124,27,17,0,0,7);q.fill();q.fillStyle=helm?'#c01810':'#1d6fe0';q.beginPath();q.ellipse(x,125,13,16,0,0,7);q.fill();q.fillStyle='#08060a';q.beginPath();q.ellipse(x,126,6,9,0,0,7);q.fill();q.fillStyle='#fff';q.beginPath();q.arc(x+5,118,5,0,7);q.fill();q.strokeStyle='#120a0a';q.lineCap='round';q.lineWidth=8;q.beginPath();q.moveTo(x-30*d,108);q.quadraticCurveTo(x,101,x+29*d,116);q.stroke();q.lineWidth=7;q.beginPath();q.moveTo(x-29*d,helm?82:90);q.lineTo(x+27*d,helm?103:96);q.stroke()}q.strokeStyle='#7a3a30';q.lineWidth=4;q.beginPath();q.moveTo(130,142);q.lineTo(124,154);q.stroke();q.beginPath();q.moveTo(110,178);q.quadraticCurveTo(128,helm?168:181,146,178);q.stroke()});
+const fg=new THREE.LatheGeometry(new THREE.SplineCurve(skull.map(v=>new THREE.Vector2(v[0]*1.012,v[1]))).getPoints(28),24,-.9,1.8);mesh(fg,new THREE.MeshBasicMaterial({map:face,transparent:true,color:0xdddddd}),h).castShadow=false;
+if(!helm)for(let k=-3;k<=3;k++){const q=mesh(new THREE.ConeGeometry(.032,.13,8),hair,h,k*.032,.25,.12-M.abs(k)*.012);q.rotation.set(M.PI-.25,0,k*.16)}
 if(helm){mesh(new THREE.SphereGeometry(.165,24,12,0,7,0,1.5),a,h,0,.2);mesh(cyl(.16,.25,.11,24),a,h,0,.14,-.04).scale.z=.8;for(const s of[-1,1])mesh(new THREE.ConeGeometry(.02,.26,8),mat(0xc9a14a,{metalness:.9,roughness:.25}),h,s*.09,.38,.1).rotation.z=-s*.6}else{mesh(new THREE.SphereGeometry(.14,24,14,0,7,0,1.55),hair,h,0,.18,-.012).rotation.x=-.3;mesh(ball(.065),hair,h,0,.32,-.07);mesh(cyl(.07,.03,.3),hair,h,0,.1,-.13).rotation.x=.25}
 for(const s of[-1,1]){const n=s<0?'R':'L',sh=j['arm'+n]=joint(t,s*.28,.53,0);limb(sh,.085,.072,.3,c);mesh(new THREE.SphereGeometry(.13,16,10,0,7,0,1.5),a,sh,s*.02,.01).scale.y=1.2;const el=j['fore'+n]=joint(sh,0,-.3,0);limb(el,.07,.042,.28,c);mesh(ball(.052),skin,el,0,-.31);
 const hp=j['leg'+n]=joint(hips,s*.12,0,0);limb(hp,.12,.11,.48,c);mesh(new THREE.CylinderGeometry(.125,.165,.5,32,4,true),c,hp,0,-.26);const k=j['knee'+n]=joint(hp,0,-.48,0);limb(k,.11,.095,.45,c);mesh(cyl(.085,.06,.3),a,k,0,-.28);mesh(ball(.075),hair,k,0,-.47,.05).scale.set(1,.65,1.7)}
@@ -121,8 +123,8 @@ if(!helm)for(let i=0;i<11;i++){const a=i/11*6.28,q=mesh(new THREE.ConeGeometry(.
 mesh(cyl(.035,.03,1,10),hair,hips,.23,-.12,-.2).rotation.x=1.25;const straw=mat(0xb89a5a,{roughness:1});
 if(!helm){for(const x of[-1,1])mesh(box(.2,.035,.22),c,t,x*.2,.55).rotation.z=-x*.25;mesh(cyl(.022,.02,.6,8),redm,hips,.26,-.04,-.1).rotation.x=1.25}
 else if(cloth==0x23362c){mesh(new THREE.ConeGeometry(.3,.15,32),straw,h,0,.33)}else{mesh(cyl(.012,.012,.9,6),hair,t,0,.75,-.2);mesh(box(.3,.5,.015),redm,t,.16,.95,-.2)}
-for(const x of[-1,1])mesh(ball(.028),skin,h,x*.12,.15).scale.set(.5,1,.8);if(helm&&scale>1)mesh(ball(.07),hair,h,0,.055,.07).scale.set(1.2,1,.7);h.scale.setScalar(.92);
-const weave=tex(64,64,(q,w,u)=>{q.fillStyle='#888';q.fillRect(0,0,w,u);noise(q,w,u,900,.5)},6,6);c.bumpMap=weave;c.bumpScale=.012;return j}
+for(const x of[-1,1])mesh(ball(.028),skin,h,x*.12,.15).scale.set(.5,1,.8);if(helm&&scale>1)mesh(ball(.07),hair,h,0,.055,.07).scale.set(1.2,1,.7);h.scale.setScalar(1.12);
+const weave=tex(64,64,(q,w,u)=>{q.fillStyle='#888';q.fillRect(0,0,w,u);noise(q,w,u,900,.5)},6,6);c.bumpMap=weave;c.bumpScale=.012;return toon(j)}
 function pose(u,dt){const j=u.j;u.ph+=dt*u.speed*2.1;const w=M.min(1,u.speed/4),s=M.sin(u.ph),br=M.sin(performance.now()/600)*.02;
 j.legL.rotation.x=s*.75*w-.08;j.legR.rotation.x=-s*.75*w+.08;j.kneeL.rotation.x=.12+M.max(0,-M.cos(u.ph))*1.1*w;j.kneeR.rotation.x=.12+M.max(0,M.cos(u.ph))*1.1*w;
 j.hips.position.y=.99+M.abs(M.cos(u.ph))*.06*w;j.torso.rotation.set(.16*w+br,0,0);j.armL.rotation.set(-s*.6*w-.1,0,.12);j.foreL.rotation.x=-.4-.5*w;j.armR.rotation.set(-.4,0,-.12);j.foreR.rotation.x=-.9;j.hips.rotation.x=0;
@@ -145,7 +147,7 @@ function thaw(f){f.frozen=0;skinSwap(f);f.j.g.remove(f.ice);f.ice=null;burst(new
 const waves=[],arcs=[];
 function slash(){const o=new THREE.Mesh(new THREE.RingGeometry(1,2.1,48,1,M.PI/2-1.3,2.6),new THREE.MeshBasicMaterial({color:hero.aura>0?hero.col:0xcfe0ff,transparent:true,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));o.position.y=1.25;o.rotation.set(M.PI/2,hero.heavy?.35:-.2,0);hero.j.g.add(o);arcs.push(o)}
 let ac,music,sfxGain,beat=0;
-function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();music=ac.createGain();music.gain.value=opt.music?.5:0;music.connect(ac.destination);sfxGain=ac.createGain();sfxGain.gain.value=opt.sfx?.5:0;sfxGain.connect(ac.destination);setInterval(tick,140)}
+function audio(){if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();music=ac.createGain();music.gain.value=opt.music?.5:0;music.connect(ac.destination);sfxGain=ac.createGain();sfxGain.gain.value=opt.sfx?.5:0;sfxGain.connect(ac.destination);setInterval(tick,95)}
 function tone(f,d,type='sine',v=.5,to,out){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(out||sfxGain);o.start(n);o.stop(n+d)}
 let nbuf,dist;
 function nz(d,f,type='lowpass',v=.5,to,delay=0,out){if(!ac)return;if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const c=nbuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=M.random()*2-1}const n=ac.currentTime+delay,o=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();o.buffer=nbuf;q.type=type;q.frequency.setValueAtTime(f,n);if(to)q.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(q).connect(g).connect(out||sfxGain);o.start(n,M.random());o.stop(n+d)}
@@ -154,14 +156,16 @@ function psound(i){if(i==0){nz(1.6,2500,'lowpass',1.2,150);tone(90,1.2,'sawtooth
 if(i==1){for(let k=0;k<18;k++)nz(.06,5000,'highpass',.6,0,k*.04);for(const f of[2093,3136,4186])tone(f,1.3,'sine',.14,f*.7);nz(.5,900,'bandpass',.7)}
 if(i==2){nz(1.8,250,'bandpass',2,1800);nz(1.4,3000,'lowpass',.8,200,.35);tone(70,1,'sine',.8,35)}
 if(i==3){tone(900,1.4,'sawtooth',.25,30);tone(55,2,'sine',.9,28);for(let k=0;k<6;k++)nz(.04,1500,'bandpass',.9,0,.5+k*.7)}}
-function tick(){if(playing&&slow>0)return;if(!dist){dist=ac.createWaveShaper();const c=new Float32Array(512);for(let i=0;i<512;i++)c[i]=M.tanh((i/256-1)*6);dist.curve=c;const g=ac.createGain();g.gain.value=.4;dist.connect(g).connect(music);music.gain.value=opt.music?.5:0;const lim=ac.createDynamicsCompressor();music.disconnect();music.connect(lim).connect(ac.destination)}
-const i=beat++%16,bar=(beat>>4)%4,fight=foes.some(f=>f.j.g.position.distanceTo(hero.j.g.position)<14),root=[55,55,65.4,49][bar];
-if([0,3,6,8,11,14].includes(i)){tone(130,.4,'sine',1.3,40,music);nz(.12,300,'lowpass',.9,0,0,music)}
-if(i==4||i==12)nz(.2,1800,'bandpass',fight?1.1:.5,0,0,music);if(fight||i%2==0)nz(.03,8000,'highpass',.25,0,0,music);
-if(fight?i%4!=1:i%8==0){tone(root,.16,'sawtooth',.5,0,dist);tone(root*1.5,.16,'sawtooth',.3,0,dist)}
-if(i==0&&(boss||bar%2))for(const m of[4,4.76,6])tone(root*m,1.1,'sawtooth',boss?.14:.08,0,music);
-if(i%(boss?2:3)==0)tone(root*[4,4.24,5.34,6,8][M.random()*5|0],.35,'square',.07,0,music);
-if(fight&&M.random()<.05)shout()}
+let gtr;
+function tick(){if(playing&&slow>0)return;if(!gtr){const sh=ac.createWaveShaper(),c=new Float32Array(1024);for(let i=0;i<1024;i++)c[i]=M.tanh((i/512-1)*14);sh.curve=c;sh.oversample='4x';gtr=ac.createGain();gtr.gain.value=1.6;const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),out=ac.createGain(),lim=ac.createDynamicsCompressor();lo.type='lowpass';lo.frequency.value=3400;hi.type='highpass';hi.frequency.value=75;out.gain.value=.28;gtr.connect(sh).connect(hi).connect(lo).connect(out).connect(music);music.disconnect();music.connect(lim).connect(ac.destination);music.gain.value=opt.music?.55:0}
+const i=beat++%32,bar=(beat>>5)%4,fight=foes.some(f=>f.j.g.position.distanceTo(hero.j.g.position)<14),E=[82.4,82.4,98,87.3][bar];
+const chord=(f,d)=>{for(const m of[1,1.006,1.498,2])tone(f*m,d,'sawtooth',.3,0,gtr)};
+if(i%8==0)chord(i==24?E*1.414:E,playing?.5:1.2);else if(playing&&(i%4!=1||boss))chord(E,.07);
+if(playing&&(fight||boss?true:i%4==0)){tone(150,.11,'sine',1.4,45,music);nz(.02,3000,'highpass',.5,0,0,music)}
+if(i%8==4){nz(.18,1500,'bandpass',1.5,0,0,music);tone(190,.12,'triangle',.7,90,music)}
+if(i%2==0)nz(.04,9000,'highpass',.3,0,0,music);if(i==0)nz(.9,6000,'highpass',.45,0,0,music);
+if((boss||bar==3)&&i%4==2)tone(E*[8,9.51,10.68,12,11.3][M.random()*5|0],.3,'sawtooth',.13,0,gtr);
+if(fight&&M.random()<.03)shout()}
 let said=0;
 function shout(){if(!opt.voice||performance.now()-said<4500||!foes.length)return;said=performance.now();const [bn,en]=[['আজ তোর শেষ রাত!','Tonight you die!'],['পালাবি কোথায়?','Nowhere to run!'],['তোকে টুকরো করে ফেলব!','I will cut you down!'],['আক্রমণ করো! ছাড়বে না!','Attack! No mercy!']][M.random()*4|0];
 $('say').textContent='শত্রু: “'+bn+'”';setTimeout(()=>$('say').textContent='',2500);
@@ -185,16 +189,17 @@ playing=true;$('menu').hidden=true;$('hud').hidden=false;$('pad').hidden=false}
 function menu(text,page='main'){playing=false;if(document.exitPointerLock)document.exitPointerLock();$('menu').hidden=false;$('pad').hidden=true;$('msg').textContent=text;const b=$('btns');b.innerHTML='';
 const add=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{f();if(playing)grab()};e.style.margin='3px';b.append(e)},go=(t,pg,m=t)=>add(t,()=>menu(m,pg)),back=()=>go('Back','main',foes.length?'Paused':'Main menu');
 const flip=(k,n)=>add(n+': '+(opt[k]?'On':'Off'),()=>{opt[k]^=1;saveOpt();menu('Settings','set')});
-if(page=='main'){if(foes.length&&hero.hp>0)add('Resume',()=>{playing=true;$('menu').hidden=true;$('pad').hidden=false});go('New game','new','Start over? Current progress is replaced.');add('Continue: '+MAPS[save.lv-1][0],()=>start(save.lv));go('Levels','levels');go('Save game','save');go('Load game','load');go('Settings','set');
+if(page=='main'){if(foes.length&&hero.hp>0)add('Resume',()=>{playing=true;$('menu').hidden=true;$('pad').hidden=false});add(save.lv==1&&!save.coin?'Start game':'Continue: '+MAPS[save.lv-1][0],()=>start(save.lv));go('Levels','levels');go('Save game','save');go('Load game','load');go('Settings','set');
 const cost=100+save.sword*100;add(`Sharpen katana (${cost}/${save.coin} coins)`,()=>{if(save.coin>=cost){save.coin-=cost;save.sword++;store();menu('Katana sharpened')}});go('Exit','exit','Thank you for playing. You can close this tab.')}
 else{if(page=='new')add('Yes, new game',()=>{save={lv:1,coin:0,sword:0};store();start(1)});
 if(page=='levels')for(let i=1;i<=save.lv;i++)add(i+'. '+MAPS[i-1][0],()=>start(i));
 if(page=='save'||page=='load')for(let i=1;i<4;i++){let d=null;try{d=JSON.parse(localStorage['nf'+i])}catch(e){}add(`Slot ${i}: ${d?'level '+d.lv+', '+d.coin+' coins':'empty'}`,()=>{if(page=='save'){try{localStorage['nf'+i]=JSON.stringify(save);menu('Game saved','save')}catch(e){menu('This browser blocked saving','save')}}else if(d){save={...d};store();foes.forEach(f=>S.remove(f.j.g));foes=[];menu('Game loaded')}})}
-if(page=='set'){flip('music','Music');flip('sfx','Sword and power sounds');flip('voice','Enemy voices');add('Graphics: '+['Low','Medium','High','Ultra'][opt.gfx],()=>{opt.gfx=(opt.gfx+1)%4;saveOpt();menu('Settings','set')})}back()}}
+if(page=='story'&&lv<10)add('Continue: '+MAPS[lv][0],()=>start(lv+1));if(page=='set'){go('New game (erase progress)','new','Start over? Current progress is replaced.');flip('music','Music');flip('sfx','Sword and power sounds');flip('voice','Enemy voices');add('Graphics: '+['Low','Medium','High','Ultra'][opt.gfx],()=>{opt.gfx=(opt.gfx+1)%4;saveOpt();menu('Settings','set')})}back()}}
 function saveOpt(){try{localStorage.nfo=JSON.stringify(opt)}catch(e){}if(music){music.gain.value=opt.music?.5:0;sfxGain.gain.value=opt.sfx?.5:0}applyGfx()}
 function intro(){const L=['Japan, 1582. The country burns.','Lord Kagemori is betrayed in the night.','One sworn blade refuses to die.'];let t=0;const id=setInterval(()=>{t+=2;$('load').style.width=t+'%';$('story').textContent=L[M.min(2,t/34|0)];if(t>=100){clearInterval(id);$('enter').hidden=false}},120);
 $('enter').onclick=()=>{audio();$('intro').hidden=true;menu('BBX Ghost FB (Md Maharaz)')}}
-function win(){save.lv=M.min(10,M.max(save.lv,lv+1));save.coin+=lv*20;store();[392,466,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.6,'triangle',.4),i*180));setTimeout(()=>menu(lv==10?'Campaign complete. The night is yours.':`Level ${lv} cleared`),900)}
+function win(){save.lv=M.min(10,M.max(save.lv,lv+1));save.coin+=lv*20;store();[392,466,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.6,'triangle',.4),i*180));setTimeout(()=>menu(STORY[lv-1],'story'),900)}
+const STORY=['হিনাতা গ্রাম ছাই হলো। এক বৃদ্ধ জানালেন, বিশ্বাসঘাতক গেনজো বাঁশবনের দিকে পালিয়েছে।','বাঁশবনে পাওয়া চিঠিতে লেখা: রাজকন্যা আয়া বেঁচে আছে। তাকে নদীর ওপারে নেওয়া হয়েছে।','সেতু পার হলো কাইতো। মাঝি বলল, লাল পাতার মন্দিরে এক প্রহরী তার অপেক্ষায়।','মন্দিরের ঘণ্টা বাজল। কাইতোর মনে পড়ল, গেনজোই তাকে প্রথম তলোয়ার ধরতে শিখিয়েছিল।','লাল ওনি মুখোশ খসে পড়ল। শেষ নিঃশ্বাসে গেনজো বলল, আসল শত্রু শোগুন কুরায়ামি।','পাহাড়ি মন্দিরের সন্ন্যাসী জানালেন, রক্তিম চাঁদ উঠলে কুরায়ামি সূর্যোদয় থামিয়ে দেবে।','তুষারপথে কাগেমোরির বেঁচে থাকা সৈনিকেরা আবার পতাকা তুলল।','ঝরনার চূড়া থেকে দেখা গেল দুর্গনগরী। আকাশের চাঁদ লাল হতে শুরু করেছে।','দুর্গের ফটক ভাঙল। ভেতর থেকে ভেসে এল আয়ার কণ্ঠ: কাইতো, আমি জানতাম তুমি আসবে।','কুরায়ামি পরাজিত, আয়া মুক্ত। বহুদিন পর সূর্য উঠল। শপথ পূর্ণ করে কাইতো তলোয়ার মন্দিরে রেখে দিল।'];
 const keys={},joy={x:0,y:0};
 onkeydown=e=>{keys[e.code]=1;if(e.repeat)return;({KeyJ:()=>attack(),KeyK:()=>attack(true),Space:dodge,KeyQ:toggleLock,Escape:()=>menu('Paused')}[e.code]||(()=>{}))();if(/Digit[1-4]/.test(e.code))power(e.code[5]-1)};
 onkeyup=e=>keys[e.code]=0;
