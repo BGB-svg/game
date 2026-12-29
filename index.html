@@ -21,7 +21,7 @@ h1{font-size:clamp(34px,9vw,76px);font-weight:800;letter-spacing:.08em}
 </style></head><body>
 <div id="hud" hidden><div id="info"></div><div class="bar"><i id="hp"></i></div><div id="say" style="text-align:center;font-size:18px;color:#ffb25c"></div><div id="boss" hidden>Oni General<div class="bar"><i id="bhp"></i></div></div></div>
 <div id="pad" hidden><div id="joy"><i></i></div></div>
-<div id="menu"><h1>NIGHT FIGHTER</h1><p id="msg">BBX Ghost FB (Md Maharaz)</p><p>PC: WASD move, drag to look, J or click attack, K heavy, Space dodge, L block, Q lock, 1-4 powers</p><div id="btns"></div></div>
+<div id="menu"><h1>NIGHT FIGHTER</h1><p id="msg">BBX Ghost FB (Md Maharaz)</p><p>PC: WASD move, move the mouse to look, J or click attack, K heavy, Space dodge, L block, Q lock, 1-4 powers</p><div id="btns"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -154,7 +154,7 @@ const add=(j,hp,z,spd,dmg)=>{const u=unit(j,hp);j.g.position.set(rnd(-4,4),0,z);
 for(let i=0;i<2+n;i++){const k=(i+n)%3;add(human([0x2b2b30,0x23362c,0x3a2430][k],[0x22262e,0x5a4a2a,0x30343c][k],k!=1,[1,.95,1.12][k]),[40,30,75][k]+n*5,8-i*4.5,[2.6,3.8,1.9][k],6+n+k*3)}
 if(n%5==0)boss=add(human(0x120a0a,0x8a1410,true,1.45),250+n*40,-28,2.8,16+n);
 playing=true;$('menu').hidden=true;$('hud').hidden=false;$('pad').hidden=false}
-function menu(text){playing=false;$('menu').hidden=false;$('pad').hidden=true;$('msg').textContent=text;const b=$('btns');b.innerHTML='';
+function menu(text){playing=false;if(document.exitPointerLock)document.exitPointerLock();$('menu').hidden=false;$('pad').hidden=true;$('msg').textContent=text;const b=$('btns');b.innerHTML='';
 const add=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;e.style.margin='3px';b.append(e)};
 if(text=='Paused')add('Resume',()=>{playing=true;$('menu').hidden=true;$('pad').hidden=false});for(let i=1;i<=save.lv;i++)add('Level '+i,()=>start(i));const cost=100+save.sword*100;
 add(`Sharpen katana (${cost} coins, you have ${save.coin})`,()=>{if(save.coin>=cost){save.coin-=cost;save.sword++;store();menu('Katana sharpened')}})}
@@ -163,9 +163,10 @@ const keys={},joy={x:0,y:0};
 onkeydown=e=>{keys[e.code]=1;if(e.repeat)return;({KeyJ:()=>attack(),KeyK:()=>attack(true),Space:dodge,KeyQ:toggleLock,Escape:()=>menu('Paused')}[e.code]||(()=>{}))();if(/Digit[1-4]/.test(e.code))power(e.code[5]-1)};
 onkeyup=e=>keys[e.code]=0;
 let drag=null;const cv=R.domElement;
-cv.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.006;pitch=M.max(.05,M.min(.9,pitch+dy*.004));drag.moved+=M.abs(dx)+M.abs(dy);drag.x=e.clientX;drag.y=e.clientY};
-cv.onpointerup=e=>{if(drag&&drag.moved<6&&e.pointerType=='mouse')attack(e.button==2);drag=null};oncontextmenu=e=>e.preventDefault();
+addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&playing)menu('Paused')});
+cv.onpointerdown=e=>{if(e.pointerType=='mouse'){if(!playing)return;if(!document.pointerLockElement){try{const q=cv.requestPointerLock();q&&q.catch(()=>{})}catch(x){}}attack(e.button==2);return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(e.pointerType=='mouse'){if(playing){yaw-=e.movementX*.004;pitch=M.max(.05,M.min(.9,pitch+e.movementY*.003));if(hero.atk<=0&&hero.roll<=0)hero.j.g.rotation.y=yaw+M.PI}return}if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*.006;pitch=M.max(.05,M.min(.9,pitch+dy*.004));drag.moved+=M.abs(dx)+M.abs(dy);drag.x=e.clientX;drag.y=e.clientY};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;oncontextmenu=e=>e.preventDefault();
 const J=$('joy'),knob=J.firstChild;
 J.onpointerdown=J.onpointermove=e=>{if(e.type=='pointerdown')J.setPointerCapture(e.pointerId);if(!J.hasPointerCapture(e.pointerId))return;const r=J.getBoundingClientRect();let x=(e.clientX-r.x-55)/45,y=(e.clientY-r.y-55)/45,l=M.max(1,M.hypot(x,y));joy.x=x/l;joy.y=y/l;knob.style.transform=`translate(${joy.x*33}px,${joy.y*33}px)`};
 J.onpointerup=J.onpointercancel=()=>{joy.x=joy.y=0;knob.style.transform=''};
