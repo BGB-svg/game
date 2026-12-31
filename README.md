@@ -1,60 +1,65 @@
-# game
-Ai Based Game 
-# NIGHT FIGHTER — Master Development Prompt (Unified Specification)
+# NIGHT FIGHTER: কাগেমোরির শেষ তলোয়ার
 
-## 1. Role & Core Mission
-Act as an international AAA game development studio (game designers, gameplay programmers, 3D environment/character artists, rigging & animation engineers, AI engineers, audio/music directors, UI/UX designers, and performance engineers). Build **NIGHT FIGHTER**, a realistic, dark, cinematic, cross-platform 3D Samurai Action Adventure browser game using **one unified codebase** (Three.js or Babylon.js with WebGL/WebGPU and safe fallbacks). Do **not** build separate PC and mobile versions.
+ডেভেলপার: **BBX Ghost FB (Md Maharaz)**
 
-- **Game Title:** NIGHT FIGHTER
-- **Developer Credit:** BBX Ghost FB (Md Maharaz)
-- **Genre:** Third-Person Samurai Action, Adventure, Combat, Fantasy
-- **Visual Direction:** Realistic, mature, dark Japanese atmosphere, AAA PC-style presentation
+ব্রাউজারে চলা সামুরাই অ্যাকশন গেম (Three.js, WebGL2)। ১০টা আলাদা ম্যাপ, ৫ বস, ৪টা শক্তি, বাংলা সংলাপ।
 
-## 2. Cross-Platform Architecture & Device Orientation
-- Playable directly in modern desktop and mobile browsers (Chrome, Edge, Firefox, Safari) with zero required installs.
-- **Mobile Orientation Lock / Rotate Prompt:** On touch/mobile devices in portrait mode, display a clean **Rotate Device to Landscape** prompt (with a Fullscreen Landscape trigger). On PC/laptop, play normally with no portrait-lock overlay.
-- Automatic capability detection with scalable graphics profiles (Low, Medium, High, Ultra), resolution scaling, shadow quality, effects quality, and frame-rate options.
-- Responsive resize, orientation handling, fullscreen toggle, and browser-safe audio unlock on first interaction.
-- Fail-safe boot & loading screen: real asset/progress tracking, `try/catch` error guards, no silent black screens, and a timeout/recovery fallback so the game always reaches the Main Menu.
+## GitHub-এ চালানো (GitHub Pages)
+1. github.com-এ নতুন **Public** রিপোজিটরি বানাও, যেমন `night-fighter`।
+2. **Add file → Upload files** চাপো। এই ফোল্ডারের **ভেতরের** সবকিছু (index.html, css, src, vendor, assets) টেনে ছেড়ে দাও, তারপর **Commit**।
+3. **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**।
+4. কয়েক মিনিট পর লিংক: `https://<তোমার-ইউজারনেম>.github.io/night-fighter/`
 
-## 3. Realistic Graphics, Lighting & Rain Season
-- PBR-style materials, procedural/high-res textures, ACES Filmic tone mapping, soft shadows, rim lighting, ambient occlusion, fog, subtle reflections, and natural dark color grading.
-- **Wet Ground & Active Rain Season:** Default rainy feudal night/storm atmosphere with 3D falling rain streaks, wet ground sheen, and ground ripples.
-- **Time-Freeze Rain Sync:** When **Time Power** is active, **every raindrop and ripple freezes mid-air** at its exact position; when Time Power ends, rain and ripples seamlessly resume falling.
+## নিজের কম্পিউটারে
+`index.html` ডাবল-ক্লিক করলে চলবে **না** (ব্রাউজার মডিউল আটকে দেয়)। এই ফোল্ডারে:
 
-## 4. Feudal Japanese World & 10-Level Campaign
-- Rich environments: wooden houses, tiled roofs, shrines/temples, castle silhouettes, Torii gates, flickering stone lanterns, bridges, bamboo groves, cherry blossom & pine trees, rocks, mountains, rivers/waterfalls, hidden paths, and dynamic weather (rain, petals, snow, embers).
-- **10-Level Campaign:** Unique arenas, objectives, enemy mixes, collectibles, rewards, level select/unlocking, transition screens, and multi-phase bosses (including an epic final boss on Level 10).
+    python -m http.server 8000
 
-## 5. Human-Shaped Characters (No Boxy/Cube Rigs)
-- **Protagonist:** Realistic adult male samurai with believable proportions, sculpted head/hair/topknot, layered armor plates, sode pauldrons, hakama cloth/cape, curved katana, hip scabbard, hands/feet. Smooth blended animations: idle, walk, run, sprint, jump, dodge, roll, draw/sheathe, light/heavy/combo slashes, block, parry, abilities, hit/stagger reactions, victory.
-- **Enemies & Bosses:** Distinct adult archetypes (basic samurai, fast swordsmen, heavy armored warriors, spearmen, elites, ability users, mini-bosses, main bosses) with detection, distance awareness, pathfinding, blocking/dodging, group tactics, and boss phases.
+তারপর `http://localhost:8000` খোলো।
 
-## 6. Katana Combat & Lock-On
-- Responsive 3rd-person swordplay: light/heavy/combo chains, directional strikes, block, parry, dodge/roll, auto-target & lock-on (`Q` / touch lock), animation-synced hitboxes, sword trails, hit-stop, knockback, impact VFX, floating damage, and finishers.
-- **Immortal Hero Recovery:** Player cannot permanently die or lose campaign progress from ordinary damage; uses hit reactions, stagger, temporary invulnerability, spirit/energy recovery, and recovery screens.
+## কন্ট্রোল
+| কাজ | কীবোর্ড/মাউস | গেমপ্যাড |
+|---|---|---|
+| চলা / দৌড় | WASD / Shift | বাম স্টিক / L3 |
+| কোপ / ভারী | বাম / ডান ক্লিক (J / K) | X / Y |
+| ডজ / ব্লক-প্যারি | Space / L | A / LB |
+| লক / ক্যামেরা (TP-FP) | Q / V | RB / Back |
+| কাজ / লুকানো | E / C | B / — |
+| আগুন, বরফ, জল, সময় | 1 2 3 4 | D-pad |
+| বিরতি / ফটো মোড | Esc / P | Start / — |
 
-## 7. Supernatural Abilities & Distinct VFX
-- **Fire (`1`):** Fire-infused katana, projectiles, **active 3D flames burning on hit enemies**, explosions, finishers.
-- **Ice (`2`):** Ice-infused strikes, projectiles, **translucent crystalline ice shells encasing frozen enemies**, shatter explosions.
-- **Water (`3`):** Water-infused katana, sweeping waves, **heavy knockback/pushing enemies back** with splash trails.
-- **Time (`4`):** Expanding distortion dome, slow-motion aura on nearby enemies, **mid-air frozen rain**, controlled duration/cooldown.
+ফোনে স্ক্রিনে জয়স্টিক ও বোতাম আসে।
 
-## 8. Coins, Upgrades & Persistence
-- Coins from enemies, secrets, objectives, bosses, and exploration with pickup animations and counter.
-- Spend on katana upgrades, ability upgrades, armor skins/cosmetics, and customization.
-- Save campaign progress, unlocked/completed levels, coins, upgrades, controls, and settings via IndexedDB / `localStorage` (cloud-save ready).
+## ফোল্ডার
+    index.html, css/        পাতা ও UI
+    src/data/story.js       গল্প ও সংলাপ
+    src/world/levels.js     ১০ ম্যাপের নকশা ও শত্রুর ঢেউ
+    src/world/builder.js    ম্যাপ নির্মাতা
+    src/actors/             চরিত্র ও অ্যানিমেশন
+    src/game/game.js        যুদ্ধ, AI, বস, শক্তি, ক্যামেরা, মিশন
+    src/core/               অডিও, কন্ট্রোল, সেভ
 
-## 9. Camera, Controls & UI/UX
-- **Camera:** Smooth follow, mouse/touch drag orbit, adjustable distance, collision avoidance, lock-on tracking, boss framing.
-- **PC Controls:** `WASD` move, Mouse orbit, `LMB` light, `RMB` heavy/block, `Space` jump/dodge, `Shift` sprint, `E` interact, `Q` lock-on, `1–4` abilities, `Esc` pause, plus remapping/gamepad support where practical.
-- **Mobile Controls:** Landscape layout with left virtual joystick, isolated camera-drag zone, action/heavy/dodge/block/lock/ability/pause buttons, notch safe-areas.
-- **UI/HUD:** Dark Japanese aesthetic, Main Menu, New/Continue, Level Select, Armory/Upgrades, Settings (Graphics/Audio/Controls), Pause, HUD (status, coins, cooldowns, boss bar, objectives), Victory/Recovery screens, subtitles/accessibility.
+## সহজ বদল
+- শত্রু বাড়ানো: `levels.js`-এর `waves` (R রোনিন, S শিনোবি, H ভারী, P বর্শা, A তীরন্দাজ, Y ইয়োকাই, B পশু)।
+- কঠিনতা: `game.js`-এর `TYPES` ও `BOSSES`।
+- নিজের ভয়েস: mp3 রাখো `assets/audio/vo/`-তে, আর `assets/manifest.json`-এ লেখো:
+  `{ "voice": { "L1_0_renji": "assets/audio/vo/L1_0_renji.mp3" } }`
+  আইডি: `L<লেভেল>_<লাইন, ০ থেকে>_<বক্তা>`, গল্পের পর্দা `P1..P5`, `after1..after10`, `E1..E2`, `revive`, `rescue`, `aya_end`।
+  (ভূমিকা, ক্যাম্প ও বস সংলাপ প্রত্যেকটি ০ থেকে গোনে, তাই একই বক্তার ক্ষেত্রে একটি আইডি দুই দৃশ্যে পড়তে পারে।)
 
-## 10. Original Soundtrack & SFX
-- Original, non-copyrighted Japanese-hybrid action score (taiko, orchestral strings, brass, bass, synths) with categories: Main Menu, Exploration, Normal Combat, Elite Combat, Boss, Final Boss, Victory.
-- Dynamic crossfading based on threat/boss phases + synchronized SFX (draw, swings, clangs, parries, footsteps, armor, elements, coins, ambience, boss intros) with separate music/SFX/mute controls.
+## টেস্ট রিপোর্ট
+**Headless Chromium (সফটওয়্যার রেন্ডারিং)-এ পরীক্ষিত:** ১০টা ম্যাপ লোড; ৫ বসের দৃশ্য ও পর্যায় বদল; কোপের ক্ষতি; ৪ শক্তি ও FP ক্যামেরার বোতাম; পুনরুত্থান; লেভেল ২ সম্পন্ন করে অটো-সেভ; বিরতি মেনু; ফোন-আকারের পর্দায় টাচ UI। কোনো JavaScript error পাওয়া যায়নি।
 
-## 11. QA, Architecture & Deliverables
-- Clean modular structure, complete working source code (no fake buttons or dead placeholders), setup/local test/deployment steps, and verified checks across movement, camera, touch/mouse/keyboard, hitboxes, AI/bosses, abilities, rain freeze, save/load, audio, resize, orientation, and performance.
+**পরীক্ষা হয়নি:** আসল ফোন/iPad/গেমপ্যাড, আসল GPU-তে FPS, কানে শুনে অডিও, মানুষের হাতে শুরু থেকে শেষ পর্যন্ত খেলা ও কঠিনতার ভারসাম্য, ফটো সেভ, ম্যানুয়াল সেভ স্লট, ব্যান্টার প্রক্সি।
 
+**স্পেক থেকে যা নেই বা সরল:**
+- ফটোরিয়ালিস্টিক GLB চরিত্র নেই; চরিত্রগুলো কোডে বানানো স্কিনড মেশ। মোশন ক্যাপচার, foot IK, ক্ষতের দাগ নেই।
+- রেকর্ড করা বাংলা ভয়েস নেই। ডিভাইসে বাংলা TTS থাকলে শোনা যাবে, নাহলে শুধু সাবটাইটেল।
+- সংগীত ও শব্দ কোডে সংশ্লেষিত, স্টুডিও রেকর্ডিং নয়।
+- UE5, WebGPU, SSR, GTAO, DoF, motion blur, KTX2/Draco নেই।
+- ফার্স্ট পার্সনে হাত ও তলোয়ার সামান্যই দেখা যায়।
+
+## অ্যাসেট ও লাইসেন্স
+- Three.js 0.188.0: MIT (`vendor/THREE-LICENSE.txt`)।
+- মডেল, টেক্সচার, সংগীত, শব্দ, ছবি: এই প্রজেক্টের কোডে তৈরি, বাইরের ফাইল নেই।
+- ফন্ট: Noto Serif Bengali (SIL OFL), Google Fonts থেকে লোড হয়; অফলাইনে সিস্টেম ফন্ট।
